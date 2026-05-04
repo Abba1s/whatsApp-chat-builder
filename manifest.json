@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "WhatsApp Chat Reconstructor",
+  "version": "2.0",
+  "description": "Rebuild WhatsApp exported text chats into original-style conversation view.",
+  "permissions": ["downloads"],
+  "action": {
+    "default_popup": "index.html",
+    "default_icon": "ico.png"
+  },
+  "icons": {
+    "16": "ico.png",
+    "48": "ico.png",
+    "128": "ico.png"
+  }
+}

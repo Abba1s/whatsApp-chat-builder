@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WhatsApp Chat Reconstructor</title>
+    <style>
+      :root {
+        --bg-a: #f4efe6;
+        --bg-b: #e6f5ec;
+        --ink: #17352a;
+        --soft-ink: #46645a;
+        --panel: #fffaf2;
+        --line: #b6d3c5;
+        --incoming: #ffffff;
+        --outgoing: #d9fdd3;
+        --system: #fff0d0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 420px;
+        min-height: 620px;
+        font-family: "Trebuchet MS", "Verdana", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 20% 15%, #fff8df 0, transparent 36%),
+          radial-gradient(circle at 82% 12%, #dcf8c6 0, transparent 34%),
+          linear-gradient(135deg, var(--bg-a), var(--bg-b));
+      }
+
+      .shell {
+        padding: 14px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .card {
+        background: color-mix(in srgb, var(--panel) 94%, white 6%);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: 0 10px 30px rgba(16, 70, 52, 0.1);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.35px;
+      }
+
+      .muted {
+        margin: 4px 0 0;
+        color: var(--soft-ink);
+        font-size: 12px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 12px;
+        color: var(--soft-ink);
+      }
+
+      input[type="file"],
+      input[type="text"],
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font: inherit;
+        color: var(--ink);
+      }
+
+      textarea {
+        min-height: 82px;
+        resize: vertical;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 8px;
+      }
+
+      button {
+        border: none;
+        border-radius: 10px;
+        padding: 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      #parseButton {
+        background: #1f7a5c;
+        color: #fff;
+      }
+
+      #downloadButton {
+        background: #08463a;
+        color: #fff;
+      }
+
+      #downloadPdfButton {
+        background: #4f6f63;
+        color: #fff;
+      }
+
+      #clearButton {
+        background: #f7e6cf;
+        color: #6f5333;
+      }
+
+      #stats {
+        font-size: 12px;
+        color: var(--soft-ink);
+      }
+
+      #status {
+        font-size: 12px;
+        color: #245c49;
+      }
+
+      .preview {
+        height: 310px;
+        overflow: auto;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.46)),
+          repeating-linear-gradient(
+            45deg,
+            rgba(153, 201, 178, 0.11) 0,
+            rgba(153, 201, 178, 0.11) 10px,
+            rgba(229, 246, 239, 0.2) 10px,
+            rgba(229, 246, 239, 0.2) 20px
+          );
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .day-divider {
+        justify-self: center;
+        background: #e9f6ef;
+        border: 1px solid #b8ddc9;
+        border-radius: 999px;
+        font-size: 11px;
+        padding: 4px 10px;
+        color: #27584a;
+      }
+
+      .msg {
+        max-width: 82%;
+        border-radius: 10px;
+        padding: 7px 8px 6px;
+        border: 1px solid rgba(38, 71, 58, 0.12);
+        display: grid;
+        gap: 4px;
+        animation: rise 0.22s ease;
+      }
+
+      .msg.incoming {
+        background: var(--incoming);
+        justify-self: start;
+      }
+
+      .msg.outgoing {
+        background: var(--outgoing);
+        justify-self: end;
+      }
+
+      .msg.system {
+        justify-self: center;
+        max-width: 92%;
+        background: var(--system);
+        text-align: center;
+      }
+
+      .sender {
+        font-size: 11px;
+        color: #0f6b4c;
+        font-weight: 700;
+      }
+
+      .text {
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .meta {
+        font-size: 10px;
+        color: #5a776b;
+        justify-self: end;
+      }
+
+      .media-chip {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #0f6b4c;
+        background: #eef9f2;
+        border: 1px solid #b8ddc9;
+        border-radius: 999px;
+        padding: 3px 8px;
+      }
+
+      .attachment {
+        display: grid;
+        gap: 4px;
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px dashed rgba(23, 53, 42, 0.15);
+      }
+
+      .attachment-title {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .attachment-subtitle {
+        font-size: 11px;
+        color: var(--soft-ink);
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="card">
+        <h1>WhatsApp Chat Reconstructor</h1>
+        <p class="muted">Load exported chat text and rebuild it as an original-style thread.</p>
+      </section>
+
+      <section class="card">
+        <label for="chatFile">Chat export text file</label>
+        <input id="chatFile" type="file" accept=".txt,text/plain" />
+
+        <label for="rawInput" style="margin-top: 8px;">Or paste chat text</label>
+        <textarea id="rawInput" placeholder="Paste WhatsApp exported chat here..."></textarea>
+
+        <label for="myName" style="margin-top: 8px;">Your display name (optional)</label>
+        <input id="myName" type="text" placeholder="Example: Alex" />
+
+        <label for="dateLocale" style="margin-top: 8px;">Date format</label>
+        <select id="dateLocale">
+          <option value="auto" selected>Auto-detect</option>
+          <option value="dmy">Day / Month / Year</option>
+          <option value="mdy">Month / Day / Year</option>
+          <option value="ymd">Year / Month / Day</option>
+        </select>
+
+        <div class="row" style="margin-top: 10px;">
+          <button id="parseButton">Rebuild Chat</button>
+          <button id="clearButton">Clear</button>
+        </div>
+
+        <div class="stack" style="margin-top: 8px;">
+          <button id="downloadButton">Download Reconstructed HTML</button>
+          <button id="downloadPdfButton">Download PDF</button>
+        </div>
+        <p id="stats"></p>
+        <p id="status"></p>
+      </section>
+
+      <section class="card">
+        <div id="chatPreview" class="preview"></div>
+      </section>
+    </main>
+    <script src="popup.js" defer></script>
+  </body>
+</html>
